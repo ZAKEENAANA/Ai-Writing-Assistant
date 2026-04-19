@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Offline AI Writing Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 { margin-bottom: 10px; }
+
+    textarea {
+      width: 80%;
+      height: 200px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+    }
+
+    .output {
+      margin-top: 20px;
+      width: 80%;
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .highlight {
+      color: red;
+      font-weight: bold;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: black;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🧠 Offline AI Writing Assistant</h1>
+
+<textarea id="textInput" placeholder="Start typing..."></textarea>
+<button onclick="analyzeText()">Analyze</button>
+
+<div class="output" id="output"></div>
+
+<script>
+  const grammarMistakes = {
+    "is are": "Use either 'is' or 'are', not both",
+    "was were": "Use either 'was' or 'were'",
+    "i is": "Use 'I am' instead",
+    "he go": "Use 'he goes'",
+  };
+
+  const synonyms = {
+    "very good": "excellent",
+    "very bad": "terrible",
+    "very big": "huge",
+    "very small": "tiny",
+    "very fast": "quick",
+  };
+
+  function analyzeText() {
+    let text = document.getElementById("textInput").value.toLowerCase();
+    let output = "";
+
+    // Grammar Check
+    output += "<h3>Grammar Issues:</h3>";
+    let found = false;
+
+    for (let mistake in grammarMistakes) {
+      if (text.includes(mistake)) {
+        output += `<p class='highlight'>${mistake}</p> → ${grammarMistakes[mistake]}`;
+        found = true;
+      }
+    }
+
+    if (!found) output += "<p>No major grammar issues found</p>";
+
+    // Synonyms Suggestion
+    output += "<h3>Better Word Suggestions:</h3>";
+    found = false;
+
+    for (let word in synonyms) {
+      if (text.includes(word)) {
+        output += `<p>${word} → <b>${synonyms[word]}</b></p>`;
+        found = true;
+      }
+    }
+
+    if (!found) output += "<p>No suggestions</p>";
+
+    // Readability Score
+    let words = text.split(" ").length;
+    let sentences = text.split(/[.!?]/).length - 1;
+    let score = Math.round(206.835 - (1.015 * (words / (sentences || 1))) - (84.6 * (words / words)));
+
+    output += `<h3>Readability Score:</h3><p>${score}</p>`;
+
+    document.getElementById("output").innerHTML = output;
+  }
+</script>
+
+</body>
+</html>
